@@ -2,15 +2,17 @@ import os
 
 inp = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
 outp = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-name = os.listdir(inp)[0]
+name = next(n for n in os.listdir(inp) if n.endswith(".in"))
 with open(os.path.join(inp, name), "rb") as f:
     data = f.read()
 
 answers = []
+add_answer = answers.append
 for maze in data.rstrip(b"\n").split(b"\n\n"):
     w = maze.find(10) + 1
     if w == 0:
         w = len(maze) + 1
+    nw = -w
     # Two copies of the flat grid (stride w, newline bytes act as walls
     # since 10 <= 35). Each side marks its visited cells with '#' (35)
     # in its own copy, so a neighbour check is a single > 35 test and
@@ -48,7 +50,7 @@ for maze in data.rstrip(b"\n").split(b"\n\n"):
                     if gb[n] == 35:
                         found = da + db
                         break
-                n = c - w
+                n = c + nw
                 if ga[n] > 35:
                     ga[n] = 35
                     ap(n)
@@ -82,7 +84,7 @@ for maze in data.rstrip(b"\n").split(b"\n\n"):
                     if ga[n] == 35:
                         found = da + db
                         break
-                n = c - w
+                n = c + nw
                 if gb[n] > 35:
                     gb[n] = 35
                     ap(n)
@@ -99,7 +101,7 @@ for maze in data.rstrip(b"\n").split(b"\n\n"):
             fb = nf
         if found >= 0:
             break
-    answers.append(str(found))
+    add_answer(str(found))
 
 os.makedirs(outp, exist_ok=True)
 with open(os.path.join(outp, name[:-3] + ".out"), "w") as f:
